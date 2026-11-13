@@ -64,18 +64,70 @@
   function text(el, v) {
     if (el && v !== null && v !== undefined && v !== '') el.textContent = String(v);
   }
+  // Timeout: si el backend se cuelga, abortamos y dejamos el último valor
+  // bueno (caché local) o, si no hay, el fallback del HTML.
+  var FETCH_TIMEOUT_MS = 20000;
+  var RETRY_DELAY_MS   = 30000;
   function get(url) {
-    return fetch(url, { credentials: 'omit', mode: 'cors' })
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, FETCH_TIMEOUT_MS) : null;
+    var opts = { credentials: 'omit', mode: 'cors' };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts)
       .then(function (r) {
         if (!r.ok) throw new Error('http_' + r.status);
         return r.json();
+      })
+      .then(
+        function (j) { if (timer) clearTimeout(timer); return j; },
+        function (e) { if (timer) clearTimeout(timer); throw e; }
+      );
+  }
+
+  // ─── Caché local del último valor bueno ───────────────────────────────
+  // Se pinta de inmediato al cargar y se reemplaza cuando llega el dato
+  // fresco. Si el backend falla, el visitante recurrente conserva el último
+  // valor real en vez de regresar al fallback fijo del HTML.
+  var CACHE_PREFIX  = 'monou_cms_v1_';
+  var CACHE_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // 30 días
+  function cacheGet(name) {
+    try {
+      var raw = window.localStorage.getItem(CACHE_PREFIX + name);
+      if (!raw) return null;
+      var c = JSON.parse(raw);
+      if (!c || !c.t || (Date.now() - c.t) > CACHE_MAX_AGE) return null;
+      return c.d;
+    } catch (_e) { return null; }
+  }
+  function cacheSet(name, data) {
+    try {
+      window.localStorage.setItem(CACHE_PREFIX + name, JSON.stringify({ t: Date.now(), d: data }));
+    } catch (_e) { /* modo privado / cuota llena: se ignora */ }
+  }
+  // Pinta caché → pide fresco → si falla, reintenta una vez.
+  function hydrate(name, path, pick, apply) {
+    var cached = cacheGet(name);
+    if (cached) { try { apply(cached); } catch (_e) {} }
+    function attempt(retriesLeft) {
+      get(CD + path).then(function (data) {
+        var d = pick(data);
+        if (!d) return;
+        apply(d);
+        cacheSet(name, d);
+      }).catch(function (err) {
+        try { console.warn('[cms-landing] ' + name + ' falló', err && err.message); } catch (_e) {}
+        if (retriesLeft > 0) setTimeout(function () { attempt(retriesLeft - 1); }, RETRY_DELAY_MS);
       });
+    }
+    attempt(1);
   }
 
   // ─── Live metrics hero ────────────────────────────────────────────────
   function loadLiveMetrics() {
-    get(CD + '/live-metrics').then(function (data) {
-      var m = (data && data.metrics) || {};
+    hydrate('live_metrics', '/live-metrics', function (data) {
+      var m = data && data.metrics;
+      return (m && Object.keys(m).length) ? m : null;
+    }, function (m) {
       document.querySelectorAll('[data-live-metric]').forEach(function (el) {
         var key = el.getAttribute('data-live-metric');
         var val = m[key];
@@ -87,7 +139,7 @@
         var formatted = isFinite(asNumber) ? fmt(asNumber) : String(val);
         text(el, formatted);
       });
-    }).catch(function () { /* silent — fallback already in markup */ });
+    });
   }
 
   // ─── Categorías + wall de juegos (v7.4 — dinámico desde platform-deploy) ──
@@ -99,8 +151,10 @@
   // Si el backend devuelve menos categorías que cards hay en el HTML, las
   // cards sobrantes se ocultan. Si devuelve más, se ignoran (limit del endpoint).
   function loadCategorias() {
-    get(CD + '/categorias-with-games').then(function (data) {
-      var cats = (data && data.categorias) || [];
+    hydrate('categorias', '/categorias-with-games', function (data) {
+      var cats = data && data.categorias;
+      return (Array.isArray(cats) && cats.length) ? cats : null;
+    }, function (cats) {
       var curr = document.documentElement.lang || 'es';
 
       // DESKTOP: cards en el carrusel (cualquiera con data-category-slug)
@@ -186,8 +240,6 @@
           btn.style.display = i < slidesTotal ? '' : 'none';
         });
       } catch (_e) {}
-    }).catch(function (err) {
-      try { console.warn('[cms-landing] loadCategorias failed', err); } catch (_e) {}
     });
   }
 
