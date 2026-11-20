@@ -1,32 +1,34 @@
 # Monou Labs
 
-> Gameplay datasets para entrenamiento de IA. +10K horas de gameplay
-> capturado, curado y etiquetado para Reinforcement Learning, Behavior
-> Cloning y World Models. Cobertura de juegos F2P propios y catálogo de
-> títulos AAA de publishers.
+> Gameplay datasets para entrenamiento de IA. +30K horas de gameplay
+> humano capturado en vivo bajo el protocolo abierto VVR v1.2, para
+> Reinforcement Learning, Behavior Cloning y World Models. Cobertura de
+> 250+ juegos F2P del ecosistema Monou, agrupados en 26 categorías.
 
 Monou Labs es una empresa B2B que provee datasets de gameplay a equipos
 de Machine Learning, RL Researchers y AI Labs que entrenan agentes
-visuales y modelos del mundo. La oferta combina captura propia (juegos
-F2P de Monou) con cobertura de juegos AAA populares (Minecraft, Clash
-Royale, Brawl Stars, Roblox, +40 títulos en catálogo).
+visuales y modelos del mundo. Los datos provienen de sesiones humanas
+reales en juegos F2P de Monou (Construct 3 HTML5, Construct 2 y Unity
+WebGL). Las cifras publicadas en la landing se leen en vivo de la base
+de datos de producción del VVR; esa es la única fuente oficial.
 
-Cada dataset incluye eventos de gameplay detectados, timestamps de
-acciones clave, segmentación por partidas y vídeo a 1080p / 60fps.
-Entrega por AWS S3, Google Cloud Storage, Azure Blob, o API REST con
-filtros y streaming.
+Cada sesión incluye 3 streams sincronizados por session_id y epoch-ms:
+video (WebM VP8, 144×144 en escala de grises, 15 fps), estado del juego
+y acciones humanas (OSA: teclado, touch y puntero). Cada lote publicado
+lleva un manifest v1.2 firmado y queda congelado con hash SHA para
+reproducibilidad entre corridas de entrenamiento.
 
 ## Páginas principales
 
-- [Landing principal](https://monoulabs.ai/): propuesta de valor, métricas del dataset, juegos cubiertos, formato y entrega, formulario de contacto.
+- [Landing principal](https://monoulabs.ai/): propuesta de valor, métricas del dataset, catálogo por categoría, formato y entrega, formulario de contacto.
 
 ## Secciones de la landing
 
-- [Métricas del dataset](https://monoulabs.ai/#metricas): cifras agregadas — horas de captura, videos indexados, juegos cubiertos.
-- [Dataset Intelligence](https://monoulabs.ai/#dataset-intelligence): detalle de qué se captura — visual capture, metadata disponible, volumen actual.
-- [Juegos F2P propios](https://monoulabs.ai/#juegos-monou): catálogo de juegos F2P desarrollados por Monou con datasets de gameplay propio.
-- [Juegos de Publishers (AAA)](https://monoulabs.ai/#juegos-terceros): cobertura de títulos AAA populares de terceros.
-- [Formato y entrega](https://monoulabs.ai/#formato-entrega): JSON/JSONL, formatos custom, S3, GCS, Azure Blob, API REST.
+- [Métricas del dataset](https://monoulabs.ai/#metricas): cifras en vivo — sesiones humanas capturadas, frames validados, juegos activos emitiendo VVR, horas de grabación.
+- [Cómo funciona](https://monoulabs.ai/#como-funciona): captura, etiquetado opcional y entrega.
+- [Dataset Intelligence](https://monoulabs.ai/#dataset-intelligence): anotaciones multicapa, stream OSA de acciones humanas, análisis automático de código, consulta por engine, build y dispositivo.
+- [Catálogo F2P por categoría](https://monoulabs.ai/#juegos-monou): categorías ordenadas por sesiones y horas capturadas.
+- [Formato y entrega](https://monoulabs.ai/#formato-entrega): VVR binario (.vvr.zst), manifest v1.2 (JSON), video WebM VP8, export ONNX o formato custom.
 - [Contacto](https://monoulabs.ai/#contacto): formulario para solicitar acceso al dataset.
 
 ## Para quién
@@ -34,13 +36,14 @@ filtros y streaming.
 - ML Engineers entrenando agentes visuales
 - RL Researchers evaluando políticas en entornos de juego
 - Equipos de IA construyendo World Models
-- Empresas que necesitan datos de gameplay etiquetados para Behavior Cloning
+- Empresas que necesitan datos de gameplay humano para Behavior Cloning
 
 ## Cómo se entrega
 
-- AWS S3 / Google Cloud Storage / Azure Blob: acceso controlado y versionado
-- API REST: acceso programático con filtros, paginación y streaming
-- Formatos: JSON / JSONL como default; custom según requerimiento
+- S3 particionado: bucket privado por juego/fecha, acceso IAM y URLs pre-firmadas, versionado
+- API REST: consulta por slug, build, categoría, engine, dispositivo y ventana de tiempo, con paginación y filtros
+- Ingesta en vivo: stream TLS directo desde el navegador del jugador al pipeline
+- Formatos: VVR binario + manifest JSON; export ONNX o formato custom según requerimiento
 
 ## Idiomas
 
@@ -51,8 +54,3 @@ filtros y streaming.
 
 - Web: https://monoulabs.ai/#contacto
 - Email: contacto@monoulabs.ai
-
-## Optional
-
-- [Términos de privacidad](https://monoulabs.ai/#privacy)
-- [Licencias de datos](https://monoulabs.ai/#data-licenses)

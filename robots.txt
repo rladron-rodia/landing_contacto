@@ -9,7 +9,7 @@
 User-agent: *
 Allow: /
 Disallow: /server/    # backend Python (app.py, db.py, .env). El JS de cliente vive en /assets/js/
-Disallow: /admin/     # dashboard interno protegido por ADMIN_TOKEN
+Disallow: /admin/     # admin anterior retirado (2026-11-20); el admin vive en platform-deploy
 Disallow: /.git/
 
 # ───────────────────────────────────────────────────────────────────────

@@ -6,7 +6,7 @@
 
     <!-- ═══ SEO Primary ═══ -->
     <title>Gameplay Datasets para IA y World Models | Monou Labs</title>
-    <meta name="description" content="+10K horas de gameplay capturado, curado y etiquetado. Datasets para Reinforcement Learning, Behavior Cloning y World Models. Juegos F2P y AAA. Entrega vía S3 o API REST.">
+    <meta name="description" content="+30K horas de gameplay humano capturado en vivo bajo el protocolo VVR. Datasets para Reinforcement Learning, Behavior Cloning y World Models. 250+ juegos F2P. Entrega vía S3 o API REST.">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Monou Labs">
     <link rel="canonical" href="https://monoulabs.ai/">
@@ -20,7 +20,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://monoulabs.ai/">
     <meta property="og:title" content="Gameplay Datasets para IA y World Models | Monou Labs">
-    <meta property="og:description" content="+10K horas de gameplay curado para entrenar agentes de IA. Datasets para Reinforcement Learning y Behavior Cloning con telemetría completa.">
+    <meta property="og:description" content="+30K horas de gameplay humano capturado bajo el protocolo VVR para entrenar agentes de IA. Datasets para Reinforcement Learning y Behavior Cloning con telemetría completa.">
     <meta property="og:image" content="https://monoulabs.ai/og-preview.png">
     <meta property="og:image:secure_url" content="https://monoulabs.ai/og-preview.png">
     <meta property="og:image:type" content="image/png">
@@ -33,8 +33,8 @@
 
     <!-- ═══ Twitter Card (X / algunas vistas de Slack) ═══ -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Gameplay Datasets for AI Training | Monou Labs">
-    <meta name="twitter:description" content="+10K hours of curated gameplay data for training AI agents. Datasets for RL, Behavior Cloning, World Models.">
+    <meta name="twitter:title" content="Gameplay Datasets para IA y World Models | Monou Labs">
+    <meta name="twitter:description" content="+30K horas de gameplay humano capturado bajo el protocolo VVR. Datasets para RL, Behavior Cloning y World Models.">
     <meta name="twitter:image" content="https://monoulabs.ai/og-preview.png">
     <meta name="twitter:image:alt" content="Monou Labs — Gameplay Datasets para entrenar agentes de IA">
     <meta name="twitter:site" content="@monoulabs">
@@ -50,13 +50,14 @@
     <!-- v3.1.2: imágenes migradas a monou-landing-images-prod (WebP + PNG fallback,
          98% reduction). dns-prefetch al bucket nuevo. -->
     <link rel="dns-prefetch" href="https://monou-landing-images-prod.s3.us-east-1.amazonaws.com">
-    <link rel="dns-prefetch" href="https://api.monoulabs.ai">
+    <link rel="dns-prefetch" href="https://internal.monou.gg">
     <!-- Preconnect a api.monoulabs.ai (v2.5.2 — re-agregado).
          analytics-loader.js fetcha /api/analytics-config y /api/cta-tags
          con defer; en algunas corridas de Lighthouse esos fetches caen en
          critical path y reportó 170ms de ahorro estimado de LCP.
          crossorigin="" porque fetch() cross-origin sin credentials. -->
-    <link rel="preconnect" href="https://api.monoulabs.ai" crossorigin>
+    <!-- 2026-11-20: el api-base del landing es internal.monou.gg (ver meta api-base). -->
+    <link rel="preconnect" href="https://internal.monou.gg" crossorigin>
 
     <!-- ═══ Preload de fuentes críticas LCP (v2.5.1) ═══
          Inter 400 (body text), 600 (botones del hero) y 700 (H1 hero)
@@ -87,7 +88,7 @@
       "@type": "Dataset",
       "name": "Gameplay Dataset for AI Training — Monou Labs",
       "alternateName": "Gameplay Datasets para Entrenamiento de IA — Monou Labs",
-      "description": "10,000+ hours of gameplay captured, curated and labeled for training AI agents. Frame-by-frame annotations, input telemetry and event segmentation. Covers 50+ F2P and AAA titles.",
+      "description": "30,000+ hours of human gameplay captured live under the open VVR protocol for training AI agents. Synchronized video, game state and input streams. Covers 250+ F2P games.",
       "url": "https://monoulabs.ai/",
       "keywords": [
         "gameplay dataset",
@@ -182,7 +183,7 @@
         "@type": "BusinessAudience",
         "audienceType": "ML Engineers, RL Researchers, AI Labs"
       },
-      "description": "10K+ horas de gameplay curado y etiquetado para World Models, Reinforcement Learning y Behavior Cloning. Cobertura de 50+ juegos F2P y títulos AAA, entrega vía S3 o API REST.",
+      "description": "30K+ horas de gameplay humano capturado bajo el protocolo VVR para World Models, Reinforcement Learning y Behavior Cloning. Cobertura de 250+ juegos F2P, entrega vía S3 o API REST.",
       "offers": {
         "@type": "Offer",
         "url": "https://monoulabs.ai/#contacto",
@@ -533,7 +534,7 @@
         <div class="text-center mb-16">
           <h2 id="metricas-title" data-es="Escala diseñada para IA" data-en="Scale designed for AI" class="text-3xl md:text-4xl font-bold text-white mb-4">Escala
             diseñada para IA</h2>
-          <p data-es="Datos reales de producción, protocolo abierto VVR v1.1, listos para ingerir en tu pipeline de entrenamiento. No son demostraciones de laboratorio." data-en="Production data under the open VVR v1.1 protocol, ready to ingest into your training pipeline. Not laboratory demos." class="text-gray-400 max-w-2xl mx-auto">Datos reales de producción, protocolo abierto VVR v1.1, listos para ingerir en tu pipeline de entrenamiento. No son demostraciones de laboratorio.</p>
+          <p data-es="Datos reales de producción, protocolo abierto VVR v1.2, listos para ingerir en tu pipeline de entrenamiento. No son demostraciones de laboratorio." data-en="Production data under the open VVR v1.2 protocol, ready to ingest into your training pipeline. Not laboratory demos." class="text-gray-400 max-w-2xl mx-auto">Datos reales de producción, protocolo abierto VVR v1.2, listos para ingerir en tu pipeline de entrenamiento. No son demostraciones de laboratorio.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="glass-card p-8 rounded-2xl flex flex-col items-center text-center relative overflow-hidden group">

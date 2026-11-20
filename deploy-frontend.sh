@@ -6,8 +6,7 @@
 # Lo que hace:
 #   1. Sync de assets/ con Cache-Control 1 año (immutable)
 #   2. Sync de index.html, sitemap.xml, etc. con Cache-Control 5 min
-#   3. Sync de admin/ con Cache-Control 5 min
-#   4. Invalidación CloudFront de "/*" para que browsers vean los cambios
+#   3. Invalidación CloudFront de "/*" para que browsers vean los cambios
 #
 # Usage:
 #   ./deploy-frontend.sh             # deploy all
@@ -52,7 +51,7 @@ echo "=========================================="
 # El bucket usa Object Ownership = Bucket owner enforced; sin ACL.
 # CloudFront sirve via OAC, no necesita objetos públicos.
 echo
-echo "[1/4] Sync assets/ con cache de 1 año..."
+echo "[1/3] Sync assets/ con cache de 1 año..."
 aws s3 sync ./assets/ "s3://$BUCKET/assets/" \
   --cache-control "$LONG_CACHE" \
   --delete \
@@ -62,7 +61,7 @@ aws s3 sync ./assets/ "s3://$BUCKET/assets/" \
 
 # --- 2) Short-cache HTML/meta files (5 min) -------------------------------
 echo
-echo "[2/4] Sync HTML/meta con cache corto..."
+echo "[2/3] Sync HTML/meta con cache corto..."
 for f in index.html sitemap.xml robots.txt llms.txt CNAME; do
   if [ -f "$f" ]; then
     case "$f" in
@@ -95,22 +94,14 @@ if [ -f og-preview.png ]; then
   fi
 fi
 
-# --- 3) Admin (HTML + JS, cache corto) ------------------------------------
-echo
-echo "[3/4] Sync admin/ con cache corto..."
-aws s3 sync ./admin/ "s3://$BUCKET/admin/" \
-  --cache-control "$SHORT_CACHE" \
-  --delete \
-  $AWS_FLAGS \
-  $DRY_RUN \
-  --no-progress
+# (2026-11-20) El paso de admin/ se retiró: el admin vive ahora en platform-deploy.
 
-# --- 4) CloudFront invalidation -------------------------------------------
+# --- 3) CloudFront invalidation -------------------------------------------
 echo
 if [ -n "$DRY_RUN" ]; then
-  echo "[4/4] [dry] CloudFront invalidation skipped"
+  echo "[3/3] [dry] CloudFront invalidation skipped"
 else
-  echo "[4/4] CloudFront invalidation..."
+  echo "[3/3] CloudFront invalidation..."
   INV_ID=$(aws cloudfront create-invalidation \
     --distribution-id "$DIST_ID" \
     --paths "/*" \

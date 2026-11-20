@@ -1,0 +1,100 @@
+== diag-https 2026-11-20T18:18:00Z ==
+
+## 1. Respuesta http/https por dominio
+http://monoulabs.ai          -> 301  redirect=https://monoulabs.ai/  0.116430s
+https://monoulabs.ai         -> 200  redirect=  0.412378s
+http://www.monoulabs.ai      -> 301  redirect=https://www.monoulabs.ai/  0.139184s
+https://www.monoulabs.ai     -> 200  redirect=  0.324230s
+http://api.monoulabs.ai      -> 301  redirect=https://api.monoulabs.ai:443/  0.265842s
+https://api.monoulabs.ai     -> 502  redirect=  0.342548s
+http://vvr.monoulabs.ai      -> 308  redirect=https://vvr.monoulabs.ai/  0.338970s
+https://vvr.monoulabs.ai     -> 404  redirect=  0.327164s
+api /api/health              -> <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+</body>
+</html>
+  [502]
+
+
+## 2. Cabeceras de la landing
+HTTP/2 200 
+server: AmazonS3
+cache-control: public, max-age=300, must-revalidate
+x-cache: Hit from cloudfront
+via: 1.1 541f15af34e17f792fefd05f0ad91bbc.cloudfront.net (CloudFront)
+
+## 3. DNS
+monoulabs.ai: 13.226.204.56 13.226.204.129 13.226.204.11 13.226.204.18 
+www.monoulabs.ai: 13.226.204.11 13.226.204.56 13.226.204.18 13.226.204.129 
+api.monoulabs.ai: 54.227.69.100 44.206.90.0 
+vvr.monoulabs.ai: 3.235.177.19 
+
+## 4. TLS del endpoint VVR
+unknown option -ext
+usage: x509 [-C] [-addreject arg] [-addtrust arg] [-alias] [-CA file]
+    [-CAcreateserial] [-CAform der | pem] [-CAkey file]
+    [-CAkeyform der | pem] [-CAserial file] [-certopt option]
+    [-checkend arg] [-clrext] [-clrreject] [-clrtrust] [-dates]
+    [-days arg] [-email] [-enddate] [-extensions section]
+    [-extfile file] [-fingerprint] [-hash] [-in file]
+    [-inform der | net | pem] [-issuer] [-issuer_hash]
+
+## 5. Certificado ACM
+{
+    "SANs": [
+        "monoulabs.ai",
+        "*.monoulabs.ai"
+    ],
+    "Status": "ISSUED",
+    "NotAfter": "2027-04-23T17:59:59-06:00",
+    "Renewal": "ELIGIBLE",
+    "InUseBy": [
+        "arn:aws:cloudfront::325907670798:distribution/E1XWJ852NOX2OQ",
+        "arn:aws:elasticloadbalancing:us-east-1:325907670798:loadbalancer/app/monou-alb/bacb67291ff26592"
+    ]
+}
+
+## 6. CloudFront E1XWJ852NOX2OQ
+{
+    "Aliases": [
+        "www.monoulabs.ai",
+        "monoulabs.ai"
+    ],
+    "DefaultPolicy": "redirect-to-https",
+    "OtherPolicies": null,
+    "MinTLS": "TLSv1.2_2021",
+    "Cert": "arn:aws:acm:us-east-1:325907670798:certificate/82230df2-4bb4-4961-81c6-8b241e30c002",
+    "HeadersPolicy": null,
+    "WAF": "arn:aws:wafv2:us-east-1:325907670798:global/webacl/monou-waf-cloudfront/d7c815bb-7573-4ea4-ad86-fdf54c988625"
+}
+
+## 7. Route 53
+zone: /hostedzone/Z0830175ZS3EG8S0QFAX
+monoulabs.ai.	A	d1fsmvccut9qvt.cloudfront.net.	None
+hdjy3ucwuky7ihwv34pahx4jma5vgvbj._domainkey.monoulabs.ai.	CNAME	None	hdjy3ucwuky7ihwv34pahx4jma5vgvbj.dkim.amazonses.com.
+pg4laa63mfsuvqdotenr4atx6wupp4cm._domainkey.monoulabs.ai.	CNAME	None	pg4laa63mfsuvqdotenr4atx6wupp4cm.dkim.amazonses.com.
+us37skv7qh7y35tgaql2gual44wsbs5z._domainkey.monoulabs.ai.	CNAME	None	us37skv7qh7y35tgaql2gual44wsbs5z.dkim.amazonses.com.
+_fe73dcf45917fa6319785223ccdc9cbf.monoulabs.ai.	CNAME	None	_ecb4b300337f56e612264ba600c96ae0.jkddzztszm.acm-validations.aws.
+api.monoulabs.ai.	A	monou-alb-1032172112.us-east-1.elb.amazonaws.com.	None
+vvr.monoulabs.ai.	A	None	3.235.177.19
+_7d0ec811308f60ed8f22b738230d1352.vvr.monoulabs.ai.	CNAME	None	_2b8ea745f2209671fead30fe55b021b2.jkddzztszm.acm-validations.aws.
+www.monoulabs.ai.	A	d1fsmvccut9qvt.cloudfront.net.	None
+
+## 8. ALB / backend
+i-0caffb9a6d10e6f62	unhealthy	Target.FailedHealthChecks	Health checks failed
+443	HTTPS	forward	ELBSecurityPolicy-TLS13-1-2-2021-06
+80	HTTP	redirect	None
+{
+    "Desired": 1,
+    "Min": 1,
+    "Max": 1,
+    "Instances": [
+        [
+            "i-0caffb9a6d10e6f62",
+            "InService",
+            "Healthy"
+        ]
+    ]
+}
